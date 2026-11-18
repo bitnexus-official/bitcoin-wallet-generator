@@ -23,11 +23,15 @@
     <style>
       html {
         -webkit-text-size-adjust: 100%;
+        /* 검정 계열 화면: 체크박스 등 기본 컨트롤도 어두운 모양으로 */
+        color-scheme: dark;
       }
       body {
         margin: 0;
-        background: #fff;
-        color: #333;
+        /* 아임웹 창(.modal-content)과 같은 색 — /register 창 상자와 같은 #1c1c1e */
+        background: #1c1c1e;
+        color: #f5f5f7;
+        -webkit-font-smoothing: antialiased;
         font-family:
           -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
           "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
@@ -63,7 +67,7 @@
         }
 
         .wallet-generator .container {
-          background: white;
+          background: transparent;
           border-radius: 0;
           box-shadow: none;
           padding: 0;
@@ -80,33 +84,28 @@
         }
 
         .wallet-generator .generate-btn {
+          margin-top: 0;
           width: 100%;
           padding: 15px;
-          margin-top: 0;
-          background: linear-gradient(
-            135deg,
-            #007bff 0%,
-            #0056b3 50%,
-            #004085 100%
-          );
-          color: white;
+          background: #fff;
+          color: #111;
           border: none;
-          border-radius: 10px;
+          border-radius: 14px;
           font-size: 16px;
-          font-weight: bold;
+          font-weight: 600;
           cursor: pointer;
           transition:
-            transform 0.2s,
-            box-shadow 0.2s;
+          background 0.2s,
+          transform 0.15s;
         }
 
         .wallet-generator .generate-btn:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+          transform: none;
+          box-shadow: none;
         }
 
         .wallet-generator .generate-btn:active {
-          transform: translateY(0);
+          transform: scale(0.98);
         }
 
         .wallet-generator .wallet-section {
@@ -115,11 +114,11 @@
 
         .wallet-generator .section-title {
           font-size: 14px;
-          color: #666;
+          color: rgba(255, 255, 255, 0.7);
           margin-bottom: 10px;
-          font-weight: 800;
+          font-weight: 600;
           text-transform: uppercase;
-          letter-spacing: 1px;
+          letter-spacing: 0;
           display: flex;
           align-items: center;
           gap: 6px;
@@ -141,13 +140,13 @@
         }
 
         .wallet-generator .tag-badge.tag-danger {
-          background: #fef2f2;
-          color: #dc2626;
+          background: rgba(255, 159, 143, 0.14);
+          color: #ffb4a8;
         }
 
         .wallet-generator .tag-badge.tag-safe {
-          background: #f0fdf4;
-          color: #16a34a;
+          background: rgba(255, 255, 255, 0.1);
+          color: rgba(255, 255, 255, 0.82);
         }
 
         .wallet-generator .section-title .title-tooltip {
@@ -159,7 +158,7 @@
           width: 18px;
           height: 18px;
           border-radius: 50%;
-          background: #999;
+          background: rgba(255, 255, 255, 0.2);
           color: #fff;
           font-size: 11px;
           font-weight: 700;
@@ -168,6 +167,16 @@
           letter-spacing: 0;
           -webkit-tap-highlight-color: transparent;
         }
+
+        /* '?' 는 18px 라 폰에서 손가락으로 누르기 어렵다 → 모양은 그대로 두고 누르는 영역만 32px.
+           아래 상자와는 13px 떨어져 있어 7px 넓혀도 겹치지 않는다. */
+        .wallet-generator .section-title .title-tooltip::before {
+          content: "";
+          position: absolute;
+          inset: -7px;
+          border-radius: 50%;
+        }
+
         .wallet-generator .tooltip-popup {
           position: absolute;
           left: 50%;
@@ -175,15 +184,15 @@
           top: 100%;
           margin-top: 11px;
           padding: 10px 14px;
-          background: #333;
-          color: #fff;
+          background: #3a3a3c;
+          color: #f5f5f7;
           font-size: 12px;
           font-weight: 500;
           white-space: normal;
           width: 260px;
           max-width: min(260px, calc(100vw - 24px));
           border-radius: 10px;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
           z-index: 1000;
           line-height: 1.5;
           display: none;
@@ -205,7 +214,7 @@
           height: 0;
           border-left: 8px solid transparent;
           border-right: 8px solid transparent;
-          border-bottom: 8px solid #333;
+          border-bottom: 8px solid #3a3a3c;
           z-index: 1001;
           display: none;
         }
@@ -214,23 +223,39 @@
           display: block;
         }
 
+        /* 안드로이드 크롬은 탭 한 번에 mouseenter(열기) 다음 click(열려 있으면 닫기)을 연달아 보내
+           첫 탭에 말풍선이 열렸다 바로 닫힌다(원본부터). 스크립트는 그대로 두고, 탭한 '?' 에 남는
+           :hover 동안은 CSS 로 계속 보이게 한다 → 다른 곳을 탭하면 닫힘.
+           아이폰 사파리는 첫 탭에 잘 열리고 '?' 를 다시 탭해 닫는 동작이 있어 제외(-webkit-touch-callout 은 iOS 만 지원). */
+        @supports not (-webkit-touch-callout: none) {
+          @media (hover: none) {
+            .wallet-generator .section-title .title-tooltip:hover .tooltip-popup,
+            .wallet-generator .section-title .title-tooltip:hover .tooltip-arrow {
+              display: block;
+            }
+          }
+        }
+
         .wallet-generator .tooltip-popup a {
-          color: #4da6ff !important;
+          color: #fff !important;
           text-decoration: underline;
+          text-underline-offset: 3px;
           cursor: pointer;
           transition: color 0.2s;
         }
 
         .wallet-generator .tooltip-popup a:hover {
-          color: #80c0ff !important;
+          color: rgba(255, 255, 255, 0.75) !important;
         }
 
         .wallet-generator .mnemonic-words {
-          background: #f1f3f5;
-          border-radius: 10px;
-          padding: 15px;
+          background: #111113;
+          border-radius: 14px;
+          /* 원본엔 없던 테두리 1px 만큼 여백을 줄여 안쪽 크기(단어 칸 폭)는 원본과 같게 */
+          padding: 14px;
+
           margin-bottom: 20px;
-          border: none;
+          border: 1px solid rgba(255, 255, 255, 0.08);
           min-height: 200px;
           display: flex;
           flex-direction: column;
@@ -251,7 +276,7 @@
         }
 
         .wallet-generator .word-item {
-          background: white;
+          background: rgba(255, 255, 255, 0.06);
           /* 320px 화면에서 칸 너비가 약 85px 뿐이라 좌우 10px 을 쓰면 가장 긴
              표시 문자열("12. abstract", 고정폭 12자)이 칸을 넘어 끝이 잘렸다.
              세로는 10px 그대로 둬서 칸 높이는 바뀌지 않는다. */
@@ -263,8 +288,8 @@
             ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
             "Liberation Mono", monospace;
           font-weight: 500;
-          color: #333;
-          border: 1px solid #dee2e6;
+          color: #f5f5f7;
+          border: 1px solid rgba(255, 255, 255, 0.1);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -276,18 +301,20 @@
         }
 
         .wallet-generator .address-box {
-          background: #f1f3f5;
-          border-radius: 10px;
-          padding: 15px;
+          background: #111113;
+          border-radius: 14px;
+          /* 원본엔 없던 테두리 1px 만큼 여백을 줄여 안쪽 크기(단어 칸 폭)는 원본과 같게 */
+          padding: 14px;
+
           margin-bottom: 15px;
-          border: none;
+          border: 1px solid rgba(255, 255, 255, 0.08);
           word-break: break-all;
           overflow: hidden;
         }
 
         .wallet-generator .address-label {
           font-size: 12px;
-          color: #666;
+          color: #98989d;
           margin-bottom: 8px;
           font-weight: 700;
           line-height: 1.5;
@@ -304,7 +331,7 @@
 
         .wallet-generator .address-value {
           font-size: 14px;
-          color: #333;
+          color: #f5f5f7;
           display: flex;
           align-items: center;
           justify-content: flex-start;
@@ -316,7 +343,7 @@
 
         .wallet-generator .private-address-value {
           font-size: 14px;
-          color: #333;
+          color: #f5f5f7;
           display: block;
           width: 100%;
           overflow: hidden;
@@ -330,7 +357,10 @@
           padding: 5px;
           margin-left: 10px;
           font-size: 18px;
-          transition: opacity 0.2s;
+          color: rgba(255, 255, 255, 0.7);
+          transition:
+            opacity 0.2s,
+            color 0.2s;
           flex: 0 0 auto;
           display: flex;
           align-items: center;
@@ -339,7 +369,7 @@
         }
 
         .wallet-generator .eye-icon:hover {
-          opacity: 0.7;
+          color: #fff;
         }
 
         .wallet-generator .eye-icon.disabled {
@@ -354,14 +384,18 @@
           display: block;
         }
 
+        .wallet-generator .eye-icon svg path {
+          stroke: currentColor;
+        }
+
         .wallet-generator .is-blurred {
           filter: blur(4px);
           user-select: none;
-          color: #333;
+          color: #f5f5f7;
           display: inline-block;
           letter-spacing: 0.6px;
           font-weight: 700;
-          text-shadow: 0 0 4px rgba(0, 0, 0, 0.45);
+          text-shadow: 0 0 4px rgba(255, 255, 255, 0.35);
           padding: 0 2px;
           opacity: 0.95;
         }
@@ -383,8 +417,25 @@
           padding: 0;
         }
 
+        /* 좁은 화면(생성기 폭 320px 미만 = 화면 389px 이하 폰)에서 3칸이면 칸이
+           75~80px(320 폰은 61px)뿐이라 '12. abstract' 같은 긴 단어 끝이 '…' 로
+           잘렸다. 2칸 6줄로 바꿔 글자를 다 보여 준다. 스크립트가 칸 폭을 인라인
+           repeat(3, …px) 로 넣으므로 !important 로 덮는다. 칸 높이•상자 높이는
+           스크립트가 이 배치를 그대로 재서 고정하므로 6줄에 맞게 따라온다. */
+        @media (max-width: 319px) {
+          .wallet-generator .words-grid,
+          .wallet-generator .words-grid.is-blurred {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          }
+
+          .wallet-generator .word-item {
+            font-size: clamp(9px, 4.4vw, 13px);
+          }
+        }
+
         /* Private key text layout (prevent overflow on small screens) */
         #privateAddress {
+          color: #f5f5f7 !important;
           flex: 1 1 auto;
           min-width: 0;
           word-break: break-all;
@@ -410,10 +461,10 @@
           box-sizing: border-box !important;
           filter: blur(4px) !important;
           user-select: none !important;
-          color: #333 !important;
+          color: #f5f5f7 !important;
           letter-spacing: 0.6px !important;
           font-weight: 700 !important;
-          text-shadow: 0 0 4px rgba(0, 0, 0, 0.45) !important;
+          text-shadow: 0 0 4px rgba(255, 255, 255, 0.35) !important;
           opacity: 0.95 !important;
           visibility: visible !important;
           transform: translateZ(0) !important;
@@ -425,37 +476,33 @@
         .wallet-generator .download-btn {
           width: 100%;
           padding: 15px;
-          background: linear-gradient(
-            135deg,
-            #007bff 0%,
-            #0056b3 50%,
-            #004085 100%
-          );
-          color: white;
+          background: #fff;
+          color: #111;
           border: none;
-          border-radius: 10px;
+          border-radius: 14px;
           font-size: 16px;
-          font-weight: bold;
+          font-weight: 600;
           cursor: pointer;
-          /* margin-top: 30px; */
           transition:
-            transform 0.2s,
-            box-shadow 0.2s;
+          background 0.2s,
+          transform 0.15s;
+
           white-space: nowrap;
           overflow: hidden;
         }
 
         .wallet-generator .download-btn:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+          transform: none;
+          box-shadow: none;
         }
 
         .wallet-generator .download-btn:active {
-          transform: translateY(0);
+          transform: scale(0.98);
         }
 
         .wallet-generator .download-btn:disabled {
-          background: #ccc;
+          background: rgba(255, 255, 255, 0.1);
+          color: rgba(255, 255, 255, 0.6);
           cursor: not-allowed;
           transform: none;
         }
@@ -463,14 +510,14 @@
         .wallet-generator .wallet-help {
           margin-top: 20px;
           padding-top: 20px;
-          border-top: 1px solid #e9ecef;
+          border-top: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .wallet-generator .wallet-help p {
           margin: 0 0 10px;
           font-size: 14px;
           line-height: 1.6;
-          color: #6c757d;
+          color: #98989d;
         }
 
         .wallet-generator .wallet-help a {
@@ -478,13 +525,14 @@
           padding: 6px 0;
           margin-bottom: -6px;
           font-size: 14px;
-          font-weight: 700;
-          color: #0056b3;
+          font-weight: 600;
+          color: #fff;
           text-decoration: none;
         }
 
         .wallet-generator .wallet-help a:hover {
           text-decoration: underline;
+          text-underline-offset: 3px;
         }
 
         /* Public address layout */
@@ -518,10 +566,10 @@
           /* 기본 .is-blurred 속성 명시적 덮어쓰기 */
           filter: blur(4px) !important;
           user-select: none !important;
-          color: #333 !important;
+          color: #f5f5f7 !important;
           letter-spacing: 0.6px !important;
           font-weight: 700 !important;
-          text-shadow: 0 0 4px rgba(0, 0, 0, 0.45) !important;
+          text-shadow: 0 0 4px rgba(255, 255, 255, 0.35) !important;
           opacity: 0.95 !important;
         }
 
@@ -546,14 +594,14 @@
 
         .wallet-generator .once-badge {
           font-weight: 600;
-          color: #dc3545;
+          color: #ffb4a8;
         }
 
         /* 빨간색만큼 강하지 않은, 굵게만 처리하는 보조 강조용 - 경고 박스 안에서
      정말 치명적인 한 군데만 빨간색으로 남기고 나머지는 이걸 쓴다 */
         .wallet-generator .bold-emphasis {
           font-weight: 600;
-          color: inherit;
+          color: #fff;
         }
 
         .wallet-generator .private-address-value {
@@ -562,9 +610,11 @@
 
         /* Generate button disabled state */
         .wallet-generator .generate-btn:disabled {
-          background: #8fbaff;
+          background: rgba(255, 255, 255, 0.1);
+          color: rgba(255, 255, 255, 0.6);
           cursor: not-allowed;
           box-shadow: none;
+          transform: none;
         }
 
         .wallet-generator .hidden-section {
@@ -572,13 +622,13 @@
         }
 
         .wallet-generator .warning {
-          background: #f0f5fc;
-          border: 1px solid #c5d9f0;
-          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 14px;
           padding: 15px;
           margin-bottom: 20px;
           font-size: 14px;
-          color: #333;
+          color: #c7c7cc;
           line-height: 1.65;
         }
 
@@ -589,14 +639,14 @@
           align-items: center;
           gap: 6px;
           margin-bottom: 5px;
-          /* color: #0a58ca; */
+          color: #fff;
         }
 
         .wallet-generator .warning-icon {
           flex-shrink: 0;
           width: 17px;
           height: 17px;
-          color: #d92d20;
+          color: #ffb4a8;
         }
 
         .wallet-generator .warning-gap-after-save {
@@ -612,9 +662,9 @@
         .wallet-generator .warning-footnote {
           margin-top: 14px;
           padding-top: 12px;
-          border-top: 1px solid #d8e6f6;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
           font-size: 12px;
-          color: #495057;
+          color: #98989d;
           line-height: 1.65;
         }
 
@@ -627,21 +677,26 @@
 
         /* Inline consent box (under title) */
         .wallet-generator .consent-box {
-          background: #f8f9fa;
-          border: 1px solid #e9ecef;
-          border-radius: 10px;
+          background: #111113;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          border-radius: 14px;
           padding: 16px 16px 10px;
           margin-bottom: 14px;
         }
 
         .wallet-generator .consent-box ol {
           padding-left: 18px;
-          color: #333;
+          color: #c7c7cc;
           line-height: 1.6;
         }
 
         .wallet-generator .consent-box li {
           margin-bottom: 10px;
+        }
+
+        .wallet-generator .consent-box li strong {
+          font-weight: 600;
+          color: #fff;
         }
 
         .wallet-generator .consent-check {
@@ -650,30 +705,69 @@
           gap: 8px;
           margin-top: 6px;
           font-size: 14px;
-          color: #333;
+          color: #f5f5f7;
         }
 
         /* 체크박스 기본 크기/여백이 브라우저마다 달라 텍스트와 수직 정렬이
      어긋나 보이는 문제를 막기 위해 크기와 여백을 명시적으로 고정 */
         .wallet-generator .consent-check input[type="checkbox"] {
-          width: 16px;
-          height: 16px;
+          width: 20px;
+          height: 20px;
           margin: 0;
           flex-shrink: 0;
+          border: 1.5px solid rgba(255, 255, 255, 0.45);
+          border-radius: 6px;
+          background: transparent no-repeat center / 14px 14px;
+          -webkit-appearance: none;
+          appearance: none;
+          cursor: pointer;
+          transition:
+          background-color 0.15s,
+          border-color 0.15s;
+        }
+
+        .wallet-generator .consent-check input[type="checkbox"]:checked {
+          border-color: #fff;
+          background-color: #fff;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3.2 7.2l2.6 2.6 5.4-6.4'/%3E%3C/svg%3E");
+        }
+
+        .wallet-generator .consent-check input[type="checkbox"]:disabled {
+          opacity: 0.45;
+          cursor: not-allowed;
+        }
+
+        .wallet-generator .consent-check {
+          cursor: pointer;
+        }
+
+        /* 아임웹처럼 outline 을 지우는 곳이 없어도, 검정 위에서 잘 보이게 흰 테두리로 통일 */
+        .wallet-generator :is(button, a, input, [tabindex]):focus-visible {
+          outline: 2px solid #fff;
+          outline-offset: 3px;
+        }
+
+        /* 맨 아래 안내 링크는 iframe 아래 끝에 딱 붙어 있어 바깥 테두리의 아랫변이 잘린다
+           (원본도 같음) → 이 링크만 굵은 밑줄로 포커스를 표시 */
+        .wallet-generator .wallet-help a:focus-visible {
+          outline: none;
+          text-decoration: underline;
+          text-decoration-thickness: 2px;
+          text-underline-offset: 4px;
         }
 
         /* 생성을 진행하면 안 되는 실행 환경 (카카오톡·네이버 인앱 브라우저 등).
            본문까지 빨간 글씨로 칠하면 읽기 힘들고 "다 위험하다"로만 읽힌다.
            빨강은 아이콘·제목에만 쓰고 본문은 중립 회색으로 둔다. */
         .wallet-generator .env-warn {
-          background: #fffbfa;
-          border: 1px solid #fecdca;
-          border-radius: 10px;
+          background: rgba(255, 159, 143, 0.08);
+          border: 1px solid rgba(255, 159, 143, 0.4);
+          border-radius: 14px;
           padding: 16px 18px;
           margin-bottom: 20px;
           font-size: 14px;
           line-height: 1.65;
-          color: #475467;
+          color: #c7c7cc;
         }
 
         .wallet-generator .env-warn-head {
@@ -688,13 +782,13 @@
           width: 20px;
           height: 20px;
           margin-top: 1px;
-          color: #d92d20;
+          color: #ffb4a8;
         }
 
         .wallet-generator .env-warn-title {
           font-size: 16px;
           font-weight: 700;
-          color: #912018;
+          color: #ffb4a8;
           line-height: 1.45;
         }
 
@@ -707,15 +801,15 @@
         .wallet-generator .env-warn-url {
           padding: 12px 14px;
           margin-bottom: 14px;
-          background: #fff;
-          border: 1px solid #fda29b;
-          border-radius: 8px;
+          background: #111113;
+          border: 1px solid rgba(255, 159, 143, 0.4);
+          border-radius: 10px;
           font-family:
-            ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-            "Liberation Mono", monospace;
+          ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+          "Liberation Mono", monospace;
           font-size: 15px;
           font-weight: 700;
-          color: #912018;
+          color: #fff;
           text-align: center;
           word-break: break-all;
           user-select: all;
@@ -750,8 +844,8 @@
           width: 18px;
           height: 18px;
           border-radius: 50%;
-          background: #fee4e2;
-          color: #912018;
+          background: rgba(255, 159, 143, 0.16);
+          color: #ffb4a8;
           font-size: 11px;
           font-weight: 700;
           line-height: 18px;
@@ -764,12 +858,112 @@
           display: inline-block;
           padding: 1px 6px;
           border-radius: 5px;
-          background: #f2f4f7;
-          border: 1px solid #e4e7ec;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.16);
           font-size: 13px;
           font-weight: 600;
-          color: #344054;
+          color: #fff;
           white-space: nowrap;
+        }
+
+        .wallet-generator > div:not(.container) {
+          background: rgba(0, 0, 0, 0.72) !important;
+        }
+
+        .wallet-generator > div:not(.container) > div {
+          background: #1c1c1e !important;
+          border: 1px solid rgba(255, 255, 255, 0.12) !important;
+          border-radius: 24px !important;
+          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5) !important;
+        }
+
+        .wallet-generator > div:not(.container) > div > div:nth-child(1) {
+          color: #fff !important;
+          font-weight: 600 !important;
+        }
+
+        .wallet-generator > div:not(.container) > div > div:nth-child(2),
+        .wallet-generator > div:not(.container) > div > div:nth-child(5) {
+          color: #98989d !important;
+        }
+
+        .wallet-generator > div:not(.container) > div > div:nth-child(3) {
+          background: #111113 !important;
+          border-color: rgba(255, 255, 255, 0.08) !important;
+          color: #f5f5f7 !important;
+        }
+
+        .wallet-generator > div:not(.container) > div > div:nth-child(4) {
+          background: rgba(255, 159, 143, 0.08) !important;
+          box-shadow: inset 0 0 0 1px rgba(255, 159, 143, 0.4);
+          color: #ffb4a8 !important;
+        }
+
+        .wallet-generator > div:not(.container) > div > div:nth-child(4) strong {
+          font-weight: 600;
+        }
+
+        .wallet-generator > div:not(.container) > div > div:nth-child(5) > span:first-child {
+          background: rgba(255, 255, 255, 0.24) !important;
+        }
+
+        .wallet-generator #saveRetryBtn {
+          border-color: rgba(255, 255, 255, 0.18) !important;
+          border-radius: 14px !important;
+          color: rgba(255, 255, 255, 0.8) !important;
+          font-weight: 500 !important;
+        }
+
+        .wallet-generator #saveConfirmBtn {
+          background: #fff !important;
+          border-radius: 14px !important;
+          color: #111 !important;
+        }
+
+        /* 폰(생성기 폭 480 미만): 확인 창이 화면보다 길어 잘리지 않게 여백을 줄이고,
+           두 버튼은 글자가 들어가면 한 줄로(안 들어가면 원래처럼 두 줄). 390 폭 기준 618 → 473px */
+        @media (max-width: 479px) {
+          .wallet-generator > div:not(.container) {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+          }
+
+          .wallet-generator > div:not(.container) > div {
+            padding: 22px 20px !important;
+          }
+
+          .wallet-generator > div:not(.container) > div > div:nth-child(1) {
+            font-size: 18px !important;
+            margin-bottom: 6px !important;
+          }
+
+          .wallet-generator > div:not(.container) > div > div:nth-child(2),
+          .wallet-generator > div:not(.container) > div > div:nth-child(3),
+          .wallet-generator > div:not(.container) > div > div:nth-child(4) {
+            margin-bottom: 12px !important;
+          }
+
+          .wallet-generator > div:not(.container) > div > div:nth-child(5) {
+            margin-bottom: 16px !important;
+          }
+
+          .wallet-generator #saveRetryBtn,
+          .wallet-generator #saveConfirmBtn {
+            flex: 1 1 0 !important;
+          }
+        }
+
+        @media (hover: hover) {
+          .wallet-generator .generate-btn:not(:disabled):hover,
+          .wallet-generator .download-btn:not(:disabled):hover,
+          .wallet-generator #saveConfirmBtn:hover {
+            background: #e5e5ea !important;
+          }
+
+          .wallet-generator #saveRetryBtn:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: #fff !important;
+          }
         }
 
         /* Consent modal */
